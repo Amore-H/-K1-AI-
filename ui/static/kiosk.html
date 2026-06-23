@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#101a18">
+  <title>K1 取存终端</title>
+  <link rel="stylesheet" href="/kiosk.css">
+</head>
+<body>
+  <main class="kiosk">
+    <header class="top">
+      <button class="back hidden" id="backBtn" type="button">返回</button>
+      <div class="title-block">
+        <span class="tag">K1 Smart Locker</span>
+        <h1 id="screenTitle">智能快递柜</h1>
+      </div>
+      <div class="status-dot" id="statusDot">同步中</div>
+    </header>
+
+    <section class="screen active" id="screen-home">
+      <div class="summary-card">
+        <div><b id="summaryWaiting">-</b><span>待取</span></div>
+        <div><b id="summaryOccupied">-</b><span>占用</span></div>
+        <div><b id="summaryFree">-</b><span>空闲</span></div>
+      </div>
+      <button class="reset-demo" id="resetDemoBtn" type="button">清空演示状态</button>
+      <div class="home-actions">
+        <button class="big-action store" id="ocrStoreBtn" type="button">
+          <strong>存件入柜</strong>
+          <span>选择用户、输入单号、开柜存放</span>
+        </button>
+        <button class="big-action pickup" id="facePickupBtn" type="button">
+          <strong>我要取件</strong>
+          <span>输入手机号，一键打开待取柜格</span>
+        </button>
+        <button class="big-action status" data-go="status">
+          <strong>柜格状态</strong>
+          <span>查看占用和测试开柜</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-pickup-phone">
+      <div class="input-panel">
+        <label>请输入取件手机号</label>
+        <output class="display-value" id="pickupPhoneDisplay">点击数字键输入</output>
+      </div>
+      <div class="num-pad" data-keypad="pickupPhone"></div>
+      <button class="confirm primary" id="pickupConfirm" type="button">确认取件</button>
+    </section>
+
+    <section class="screen" id="screen-store-user">
+      <div class="hint-card">选择取件人。系统会按手机号固定匹配大小：13682479740、18965432107 为大件；18623456789、13128726665 为小件。</div>
+      <div class="user-picker" id="userPicker"></div>
+      <button class="confirm secondary" id="manualUserBtn" type="button">手动输入手机号存件</button>
+    </section>
+
+    <section class="screen" id="screen-store-phone">
+      <div class="input-panel">
+        <label>取件人手机号</label>
+        <output class="display-value" id="storePhoneDisplay">点击数字键输入</output>
+      </div>
+      <div class="num-pad" data-keypad="storePhone"></div>
+      <button class="confirm primary" id="storePhoneNext" type="button">下一步</button>
+    </section>
+
+    <section class="screen" id="screen-store-size">
+      <div class="hint-card" id="storeReceiverHint">已选择取件人</div>
+      <div class="size-picker">
+        <button data-size="small" class="selected">小件</button>
+        <button data-size="medium">中件</button>
+        <button data-size="large">大件</button>
+      </div>
+      <button class="confirm primary" data-go="store-tracking" type="button">下一步：输入单号</button>
+    </section>
+
+    <section class="screen" id="screen-store-tracking">
+      <div class="input-panel compact">
+        <label>快递单号</label>
+        <output class="display-value tracking" id="trackingDisplay">输入单号</output>
+      </div>
+      <div class="tracking-tools">
+        <button data-prefix="SF">SF</button>
+        <button data-prefix="ZTO">ZTO</button>
+        <button data-prefix="YT">YT</button>
+        <button data-prefix="JD">JD</button>
+      </div>
+      <div class="num-pad compact" data-keypad="tracking"></div>
+      <button class="confirm primary" id="storeConfirm" type="button">确认存件并开柜</button>
+    </section>
+
+    <section class="screen" id="screen-status">
+      <div class="locker-map" id="lockerMap"></div>
+      <div class="hint-card small">点击柜格可查看详情；测试开柜前会再次确认。</div>
+    </section>
+
+    <section class="screen" id="screen-result">
+      <div class="result-card" id="resultCard">
+        <b>操作完成</b>
+        <p id="resultText">请取走或放入包裹后关闭柜门。</p>
+      </div>
+      <button class="confirm primary" data-go="home" type="button">返回首页</button>
+    </section>
+  </main>
+
+  <div class="modal hidden" id="modal">
+    <div class="modal-card">
+      <h2 id="modalTitle">确认操作</h2>
+      <p id="modalText"></p>
+      <div class="modal-actions">
+        <button class="secondary" id="modalCancel" type="button">取消</button>
+        <button class="primary" id="modalOk" type="button">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/kiosk.js"></script>
+</body>
+</html>

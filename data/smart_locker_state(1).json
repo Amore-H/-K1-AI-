@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "created_at": 1780043649.9755833,
+  "updated_at": 1781763293.4122748,
+  "lockers": {
+    "S01": {
+      "locker_id": "S01",
+      "size": "small",
+      "occupied": false,
+      "door_open": false,
+      "parcel_id": null
+    },
+    "S02": {
+      "locker_id": "S02",
+      "size": "small",
+      "occupied": false,
+      "door_open": false,
+      "parcel_id": null
+    },
+    "M01": {
+      "locker_id": "M01",
+      "size": "medium",
+      "occupied": false,
+      "door_open": false,
+      "parcel_id": null
+    },
+    "M02": {
+      "locker_id": "M02",
+      "size": "medium",
+      "occupied": false,
+      "door_open": false,
+      "parcel_id": null
+    },
+    "L01": {
+      "locker_id": "L01",
+      "size": "large",
+      "occupied": false,
+      "door_open": false,
+      "parcel_id": null
+    }
+  },
+  "users": {
+    "zyx": {
+      "user_id": "zyx",
+      "name": "zyx",
+      "face_id": "zyx",
+      "phone": "13682479740",
+      "created_at": 1780043680.536888
+    },
+    "zzh": {
+      "user_id": "zzh",
+      "name": "zzh",
+      "face_id": "zzh",
+      "phone": "18623456789",
+      "created_at": 1780117995.932657
+    },
+    "hg": {
+      "user_id": "hg",
+      "name": "hg",
+      "face_id": "hg",
+      "phone": "18965432107",
+      "created_at": 1780189007.8470902
+    }
+  },
+  "parcels": {},
+  "events": [
+    {
+      "event_type": "demo_state_reset",
+      "payload": {
+        "source": "kiosk"
+      },
+      "created_at": 1781763293.4122448
+    }
+  ]
+}

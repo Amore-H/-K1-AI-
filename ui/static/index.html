@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#101a18">
+  <title>K1 智能快递柜控制台</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="kiosk-shell">
+    <header class="topbar panel-soft">
+      <div class="brand-block">
+        <span class="brand-mark">K1</span>
+        <div>
+          <p class="eyebrow">Smart Locker Console</p>
+          <h1>智能快递柜控制台</h1>
+        </div>
+      </div>
+      <div class="top-status">
+        <div class="sync-pill" id="syncPill">正在同步</div>
+        <div class="clock" id="clock">--:--</div>
+      </div>
+    </header>
+
+    <section class="dashboard-grid">
+      <aside class="command-rail panel-strong" aria-label="业务入口">
+        <div class="rail-head">
+          <p class="eyebrow">Business Flow</p>
+          <h2>取存流程</h2>
+          <p id="statusLine">正在读取柜格和包裹状态...</p>
+        </div>
+
+        <div class="quick-actions">
+          <button class="action-card store" id="consoleOcrStoreBtn" type="button">
+            <span>01</span>
+            <b>存件入柜</b>
+            <small>录入面单信息，自动分配柜格</small>
+          </button>
+          <button class="action-card pickup" id="consoleFacePickupBtn" type="button">
+            <span>02</span>
+            <b>用户取件</b>
+            <small>手机号查询或点选待取包裹</small>
+          </button>
+          <button class="action-card users" data-view="users">
+            <span>03</span>
+            <b>用户登记</b>
+            <small>绑定姓名、手机号和人脸 ID</small>
+          </button>
+        </div>
+
+        <label class="hardware-toggle">
+          <input type="checkbox" id="openHardware" checked>
+          <span>
+            <b>真实开柜动作</b>
+            <small>开发调试时可关闭，只改变业务状态</small>
+          </span>
+        </label>
+      </aside>
+
+      <section class="stage" aria-label="主操作区">
+        <section class="view active" id="view-home" aria-label="首页总览">
+          <div class="hero-card panel-strong">
+            <div>
+              <p class="eyebrow">Overview</p>
+              <h2>大屏调试，后续一键切到 7 寸触控屏</h2>
+              <p>当前页面使用同一套接口驱动：柜格状态、手动存件、手机号取件、点选开柜、用户登记。大屏展示更多监控信息，小屏自动收敛成大按钮 kiosk 形态。</p>
+            </div>
+            <div class="hero-meter" id="occupancyMeter">
+              <strong>-</strong>
+              <span>占用率</span>
+            </div>
+          </div>
+
+          <div class="metrics-row" aria-label="核心指标">
+            <article class="metric"><span id="occupiedCount">-</span><small>已占柜格</small></article>
+            <article class="metric"><span id="waitingCount">-</span><small>待取包裹</small></article>
+            <article class="metric warning"><span id="exceptionCount">-</span><small>异常提醒</small></article>
+            <article class="metric"><span id="userCount">-</span><small>登记用户</small></article>
+          </div>
+
+          <div class="home-split">
+            <section class="panel-soft home-card">
+              <div class="section-head">
+                <div>
+                  <p class="eyebrow">Waiting</p>
+                  <h3>待取包裹</h3>
+                </div>
+                <button class="ghost-btn" data-view="pickup">进入取件</button>
+              </div>
+              <div class="parcel-list compact" id="homeWaitingList"></div>
+            </section>
+            <section class="panel-soft home-card">
+              <div class="section-head">
+                <div>
+                  <p class="eyebrow">Recent</p>
+                  <h3>最近包裹</h3>
+                </div>
+                <button class="ghost-btn" data-view="status">查看状态</button>
+              </div>
+              <div class="recent-list" id="recentParcelList"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="view-store" aria-label="存件入柜">
+          <div class="view-title">
+            <p class="eyebrow">Store Parcel</p>
+            <h2>存件入柜</h2>
+            <span>录入或校对 OCR 识别结果，系统会按包裹大小自动分配可用柜格。</span>
+          </div>
+          <section class="ocr-panel panel-soft">
+            <div>
+              <p class="eyebrow">Waybill OCR</p>
+              <h3>面单文本解析</h3>
+              <span>可粘贴 OCR 文本自动填充姓名、手机号和快递单号，再人工确认入柜。</span>
+            </div>
+            <textarea id="ocrText" placeholder="粘贴 OCR 识别结果，例如：取件人姓名：黄桂 电话：18965432107 快递单号：SF1234567890"></textarea>
+            <button class="ghost-btn" id="parseOcrBtn" type="button">解析并填表</button>
+          </section>
+          <form class="form-card panel-strong" id="storeForm">
+            <label>取件人姓名<input name="receiver_name" autocomplete="off" placeholder="例如 黄桂" required></label>
+            <label>手机号<input name="receiver_phone" inputmode="numeric" autocomplete="off" placeholder="11 位手机号" required></label>
+            <label>快递单号<input name="tracking_no" autocomplete="off" placeholder="例如 SF1234567890" required></label>
+            <label>寄件人 / 备注<input name="sender_name" autocomplete="off" placeholder="可留空"></label>
+            <p class="phone-rule-hint">大小由手机号固定匹配：13682479740、18965432107 为大件；18623456789、13128726665 为小件。</p>
+            <div class="segmented" role="group" aria-label="包裹大小">
+              <input type="radio" name="size" value="small" id="size-small" checked><label for="size-small">小件</label>
+              <input type="radio" name="size" value="medium" id="size-medium"><label for="size-medium">中件</label>
+              <input type="radio" name="size" value="large" id="size-large"><label for="size-large">大件</label>
+            </div>
+            <button class="primary" type="submit">确认存件并分配柜格</button>
+          </form>
+        </section>
+
+        <section class="view" id="view-pickup" aria-label="用户取件">
+          <div class="view-title">
+            <p class="eyebrow">Pickup</p>
+            <h2>用户取件</h2>
+            <span>输入手机号可一次取出该用户所有待取包裹，也可以直接点击包裹卡片单独取件。</span>
+          </div>
+          <form class="pickup-card panel-strong" id="pickupForm">
+            <label>取件手机号<input name="phone" inputmode="numeric" autocomplete="off" placeholder="输入手机号查询并取件"></label>
+            <button class="primary" type="submit">按手机号取件</button>
+          </form>
+          <div class="section-head inline-head">
+            <div>
+              <p class="eyebrow">Waiting Parcels</p>
+              <h3>待取列表</h3>
+            </div>
+            <button class="ghost-btn" id="refreshPickup" type="button">刷新</button>
+          </div>
+          <div class="parcel-list" id="waitingList"></div>
+        </section>
+
+        <section class="view" id="view-status" aria-label="柜格状态">
+          <div class="view-title">
+            <p class="eyebrow">Locker Map</p>
+            <h2>柜格与事件监控</h2>
+            <span>查看柜格占用、包裹归属、门状态和最近业务事件。</span>
+          </div>
+          <div class="locker-grid large" id="lockerGrid"></div>
+          <div class="events panel-soft" id="eventList"></div>
+        </section>
+
+        <section class="view" id="view-users" aria-label="用户登记">
+          <div class="view-title">
+            <p class="eyebrow">Users</p>
+            <h2>人脸用户登记</h2>
+            <span>这里登记业务用户和人脸库文件名的绑定。face_id 需要对应 faces 目录中的 .npy 文件名。</span>
+          </div>
+          <form class="form-card user-form panel-strong" id="userForm">
+            <label>姓名<input name="name" autocomplete="off" placeholder="例如 张宇星" required></label>
+            <label>手机号<input name="phone" inputmode="numeric" autocomplete="off" placeholder="可空，但建议填写"></label>
+            <label>face_id<input name="face_id" autocomplete="off" placeholder="例如 zyx" required></label>
+            <button class="primary" type="submit">登记用户</button>
+          </form>
+          <div class="user-list panel-soft" id="userList"></div>
+        </section>
+      </section>
+
+      <aside class="monitor-rail" aria-label="实时监控">
+        <section class="panel-soft monitor-card">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Live Map</p>
+              <h3>柜格速览</h3>
+            </div>
+            <button class="ghost-btn" data-view="status">详情</button>
+          </div>
+          <div class="mini-lockers" id="miniLockers"></div>
+        </section>
+
+        <section class="panel-soft monitor-card">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Capacity</p>
+              <h3>容量分布</h3>
+            </div>
+          </div>
+          <div class="size-bars" id="sizeBars"></div>
+        </section>
+
+        <section class="panel-soft monitor-card events-card">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Event Stream</p>
+              <h3>业务事件</h3>
+            </div>
+          </div>
+          <div class="event-stream" id="sideEventList"></div>
+        </section>
+      </aside>
+    </section>
+  </main>
+
+  <nav class="bottom-nav panel-strong" aria-label="主导航">
+    <button class="nav-btn active" data-view="home">总览</button>
+    <button class="nav-btn" data-view="store">存件</button>
+    <button class="nav-btn" data-view="pickup">取件</button>
+    <button class="nav-btn" data-view="status">状态</button>
+    <button class="nav-btn" data-view="users">用户</button>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
